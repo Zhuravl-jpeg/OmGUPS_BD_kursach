@@ -1,0 +1,111 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  font-family: sans-serif;
+  margin: 0;
+  background: #f5f5f5;
+}
+.login-container {
+  max-width: 500px;
+  margin: 100px auto;
+  text-align: center;
+  background: white;
+  padding: 2rem;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+.role-buttons button {
+  margin: 0.5rem;
+  padding: 0.5rem 1rem;
+  font-size: 1rem;
+}
+.app {
+  padding: 1rem;
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #2c3e50;
+  color: white;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+}
+header button {
+  background: #e67e22;
+  border: none;
+  padding: 0.2rem 0.8rem;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.tabs {
+  margin: 1rem 0;
+}
+.tabs button {
+  margin-right: 0.5rem;
+  padding: 0.5rem 1rem;
+  background: #ecf0f1;
+  border: none;
+  cursor: pointer;
+}
+.tabs button.active {
+  background: #3498db;
+  color: white;
+}
+.tab-content {
+  background: white;
+  padding: 1rem;
+  border-radius: 8px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+}
+.table-selector {
+  margin-bottom: 1rem;
+}
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  overflow-x: auto;
+  display: block;
+}
+.data-table th, .data-table td {
+  border: 1px solid #ddd;
+  padding: 0.5rem;
+  text-align: left;
+}
+.data-table th {
+  background: #f8f9fa;
+}
+.functions-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1rem;
+}
+.func-card {
+  background: #fef9e6;
+  padding: 1rem;
+  border-radius: 8px;
+  border-left: 4px solid #f39c12;
+}
+.func-card h3 {
+  margin-top: 0;
+}
+.func-card input, .func-card button {
+  display: block;
+  width: 100%;
+  margin-bottom: 0.5rem;
+  padding: 0.4rem;
+}
+.func-card button {
+  background: #3498db;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+.func-result {
+  grid-column: 1 / -1;
+  background: #e9ecef;
+  padding: 1rem;
+  border-radius: 8px;
+  overflow-x: auto;
+}
