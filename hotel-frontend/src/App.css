@@ -61,21 +61,168 @@ header button {
 }
 .table-selector {
   margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.table-selector label {
+  font-weight: bold;
+}
+.table-selector select {
+  padding: 0.4rem;
+  min-width: 200px;
+}
+.table-selector button {
+  padding: 0.4rem 0.8rem;
+  cursor: pointer;
+}
+.table-wrapper {
+  overflow-x: auto;
 }
 .data-table {
   width: 100%;
   border-collapse: collapse;
-  overflow-x: auto;
-  display: block;
+  min-width: 600px;
 }
 .data-table th, .data-table td {
   border: 1px solid #ddd;
   padding: 0.5rem;
   text-align: left;
+  white-space: nowrap;
 }
 .data-table th {
   background: #f8f9fa;
+  position: sticky;
+  top: 0;
 }
+.data-table th.sortable {
+  cursor: pointer;
+  user-select: none;
+}
+.data-table th.sortable:hover {
+  background: #e2e6ea;
+}
+.actions-cell {
+  white-space: nowrap;
+  text-align: center;
+}
+.btn-edit, .btn-delete {
+  padding: 0.2rem 0.5rem;
+  margin: 0 0.2rem;
+  border: none;
+  cursor: pointer;
+  border-radius: 4px;
+  font-size: 1rem;
+}
+.btn-edit {
+  background: #3498db;
+  color: white;
+}
+.btn-delete {
+  background: #e74c3c;
+  color: white;
+}
+.btn-add {
+  background: #27ae60;
+  color: white;
+  border: none;
+  padding: 0.4rem 0.8rem;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: bold;
+}
+.btn-save {
+  background: #27ae60;
+  color: white;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: bold;
+}
+.btn-cancel {
+  background: #95a5a6;
+  color: white;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+/* CRUD Form */
+.crud-form {
+  background: #f0f8ff;
+  padding: 1.5rem;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+  border: 2px solid #3498db;
+}
+.crud-form h3 {
+  margin-top: 0;
+  color: #2c3e50;
+}
+.form-field {
+  margin-bottom: 0.8rem;
+}
+.form-field label {
+  display: block;
+  font-weight: bold;
+  margin-bottom: 0.3rem;
+  font-size: 0.9rem;
+  color: #555;
+}
+.form-field input,
+.form-field select {
+  width: 100%;
+  padding: 0.5rem;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 0.95rem;
+}
+.form-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+/* Информационное сообщение о блокировке полей (бронь) */
+.form-info {
+  background: #fff3cd;
+  border: 1px solid #ffc107;
+  color: #856404;
+  padding: 0.6rem 1rem;
+  border-radius: 6px;
+  margin-top: 0.8rem;
+  font-size: 0.9rem;
+}
+
+/* Отключаем поля, заблокированные бронированием */
+.form-field input:disabled,
+.form-field select:disabled {
+  background: #e9ecef;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+/* Сообщения */
+.message {
+  padding: 0.8rem 1rem;
+  border-radius: 6px;
+  margin-bottom: 1rem;
+  font-weight: bold;
+}
+.message-success {
+  background: #d4edda;
+  color: #155724;
+  border: 1px solid #c3e6cb;
+}
+.message-error {
+  background: #f8d7da;
+  color: #721c24;
+  border: 1px solid #f5c6cb;
+}
+
 .functions-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));

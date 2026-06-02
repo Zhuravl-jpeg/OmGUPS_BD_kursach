@@ -29,9 +29,34 @@ async function request<T>(endpoint: string, options?: RequestInit): Promise<T> {
   return res.json();
 }
 
-// --- Таблицы ---
+// --- Таблицы (READ) ---
 export async function getTableData(table: string): Promise<any[]> {
   return request(`/tables/${table}`);
+}
+
+// --- CRUD операции ---
+
+// CREATE (INSERT)
+export async function createRecord(table: string, data: Record<string, any>): Promise<any> {
+  return request(`/tables/${table}`, {
+    method: 'POST',
+    body: JSON.stringify(data),
+  });
+}
+
+// UPDATE
+export async function updateRecord(table: string, id: number, data: Record<string, any>): Promise<any> {
+  return request(`/tables/${table}/${id}`, {
+    method: 'PUT',
+    body: JSON.stringify(data),
+  });
+}
+
+// DELETE
+export async function deleteRecord(table: string, id: number): Promise<any> {
+  return request(`/tables/${table}/${id}`, {
+    method: 'DELETE',
+  });
 }
 
 // --- Функции ---
