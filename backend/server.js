@@ -205,6 +205,7 @@ app.post('/api/tables/:table', async (req, res) => {
             error: `Дата заезда (${data.check_in_date}) уже прошла. Нельзя создать просроченную бронь.`
           });
         }
+      }
     }
 
     // Если добавляем запись в Rendered_Service — проверки
