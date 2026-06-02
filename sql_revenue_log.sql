@@ -20,7 +20,7 @@ CREATE TABLE public.revenue_log (
     log_id SERIAL PRIMARY KEY,
     invoice_id INTEGER NOT NULL,
     invoice_number VARCHAR(20) NOT NULL,
-    stay_id INTEGER NOT NULL,
+    stay_id INTEGER,
     total_amount NUMERIC(10,2) NOT NULL,
     payment_date DATE NOT NULL DEFAULT CURRENT_DATE,
     logged_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP

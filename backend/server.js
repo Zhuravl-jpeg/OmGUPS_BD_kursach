@@ -182,6 +182,35 @@ app.post('/api/tables/:table', async (req, res) => {
       if (roomStatus.rows.length > 0 && roomStatus.rows[0].status === 'уборка') {
         return res.status(409).json({ error: `Номер #${roomId} находится на уборке. Заселение невозможно.` });
       }
+
+      // Проверка 4: Если на номер есть активные брони — заселение только по этой броне
+      const activeBookings = await pool.query(
+        `SELECT booking_id, guest_id FROM public.booking
+         WHERE room_id = $1 AND status = 'активна'
+         ORDER BY check_in_date ASC`,
+        [roomId]
+      );
+      if (activeBookings.rows.length > 0) {
+        // Если есть активные брони, но booking_id не передан — запрещаем
+        if (!data.booking_id) {
+          return res.status(409).json({
+            error: `Номер #${roomId} забронирован. Заселение возможно только через бронирование (укажите booking_id).`
+          });
+        }
+        // Проверяем, что переданный booking_id относится к этому номеру и имеет статус 'активна'
+        const matchingBooking = activeBookings.rows.find(b => b.booking_id === data.booking_id);
+        if (!matchingBooking) {
+          return res.status(409).json({
+            error: `Бронь #${data.booking_id} не найдена для номера #${roomId} или уже подтверждена.`
+          });
+        }
+        // Проверяем, что гость совпадает с гостем в брони
+        if (matchingBooking.guest_id !== data.guest_id) {
+          return res.status(409).json({
+            error: `Гость #${data.guest_id} не соответствует гостю #${matchingBooking.guest_id} из брони #${data.booking_id}. Заселение возможно только для забронировавшего гостя.`
+          });
+        }
+      }
     }
 
     // Если добавляем запись в Booking — проверки
@@ -206,6 +235,27 @@ app.post('/api/tables/:table', async (req, res) => {
           });
         }
       }
+
+      // Проверяем, что на этот номер нет других активных броней с пересекающимися датами
+      if (data.room_id && data.check_in_date && data.check_out_date) {
+        const overlapping = await pool.query(
+          `SELECT 1 FROM public.booking
+           WHERE room_id = $1
+             AND status = 'активна'
+             AND check_in_date <= $3
+             AND check_out_date >= $2
+           LIMIT 1`,
+          [data.room_id, data.check_in_date, data.check_out_date]
+        );
+        if (overlapping.rows.length > 0) {
+          return res.status(409).json({
+            error: `Номер #${data.room_id} уже забронирован на эти даты (${data.check_in_date} – ${data.check_out_date}). Выберите другие даты или другой номер.`
+          });
+        }
+      }
+
+      // При создании брони статус всегда принудительно "активна"
+      data.status = 'активна';
     }
 
     // Если добавляем запись в Rendered_Service — проверки
@@ -322,6 +372,30 @@ app.put('/api/tables/:table/:id', async (req, res) => {
     if (result.rows.length === 0) return res.status(404).json({ error: 'Запись не найдена' });
     const updatedRecord = result.rows[0];
 
+    // Если обновили Booking и статус стал "отменена" — ставим таймер на удаление через 5 минут
+    if (table === 'booking' && updatedRecord.status === 'отменена') {
+      console.log(`❌ Бронь #${id} отменена. Будет удалена через 5 минут.`);
+      setTimeout(async () => {
+        try {
+          const checkBooking = await pool.query(
+            `SELECT 1 FROM public.booking WHERE booking_id = $1`,
+            [parseInt(id)]
+          );
+          if (checkBooking.rows.length === 0) {
+            console.log(`⏭️ Бронь #${id} уже удалена`);
+            return;
+          }
+          await pool.query(
+            `DELETE FROM public.booking WHERE booking_id = $1`,
+            [parseInt(id)]
+          );
+          console.log(`🗑️ Отменённая бронь #${id} удалена через 5 минут`);
+        } catch (err) {
+          console.error(`❌ Ошибка при удалении отменённой брони #${id}:`, err.message);
+        }
+      }, 5 * 60 * 1000);
+    }
+
     // Если обновили Stay и проставили check_out_date — гость выехал, комната на уборку
     if (table === 'stay' && updatedRecord.check_out_date) {
       // Проверяем, нет ли других активных проживаний в этой комнате
@@ -372,6 +446,12 @@ app.delete('/api/tables/:table/:id', async (req, res) => {
   };
   const pk = pkMap[table];
   if (!pk) return res.status(400).json({ error: 'Неизвестная таблица' });
+
+  // Запрещаем удаление счетов (Invoice) — они должны храниться вечно
+  if (table === 'invoice') {
+    return res.status(403).json({ error: 'Удаление счетов запрещено. Счета хранятся в системе постоянно.' });
+  }
+
   try {
     // Сначала получаем запись, чтобы знать room_id (для Stay)
     let deletedRecord = null;

@@ -143,7 +143,7 @@ function CrudForm({ table, initialData, onSubmit, onCancel }: {
       { name: 'booking_id', label: 'Бронь', type: 'select', refTable: 'booking', refLabel: 'booking_id' },
     ],
     invoice: [
-      { name: 'stay_id', label: 'Проживание', type: 'select', required: true, refTable: 'stay', refLabel: 'stay_id' },
+      { name: 'stay_id', label: 'Проживание', type: 'select', refTable: 'stay', refLabel: 'stay_id' },
       { name: 'invoice_number', label: 'Номер счёта', type: 'text', required: true },
       { name: 'total_amount', label: 'Сумма', type: 'number' },
       { name: 'payment_status', label: 'Статус оплаты', type: 'select', required: true, options: ['не оплачен', 'оплачен'] },
@@ -419,7 +419,7 @@ function App() {
       { table: 'room', canInsert: true, canUpdate: true, canDelete: true },
       { table: 'stay', canInsert: true, canUpdate: true, canDelete: true },
       { table: 'booking', canInsert: true, canUpdate: true, canDelete: true },
-      { table: 'invoice', canInsert: false, canUpdate: true, canDelete: true },
+      { table: 'invoice', canInsert: false, canUpdate: true, canDelete: false },
       { table: 'organization', canInsert: true, canUpdate: true, canDelete: true },
       { table: 'rendered_service', canInsert: true, canUpdate: true, canDelete: true },
       { table: 'service', canInsert: true, canUpdate: true, canDelete: true },

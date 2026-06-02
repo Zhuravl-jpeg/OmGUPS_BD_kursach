@@ -77,18 +77,30 @@ ALTER TYPE public.unit_type OWNER TO postgres;
 
 CREATE FUNCTION public.active_bookings(p_start date, p_end date) RETURNS TABLE(booking_id integer, check_in date, check_out date, guest_name character varying, org_name character varying, room_number character varying, category_name character varying, status public.booking_status)
     LANGUAGE sql
-    AS $$
-    SELECT b.booking_id, b.check_in_date, b.check_out_date,
-           g.full_name, o.name, r.room_number, c.name, b.status
-    FROM Booking b
-    LEFT JOIN Guest g ON b.guest_id = g.guest_id
-    LEFT JOIN Organization o ON b.org_id = o.org_id
-    JOIN Room r ON b.room_id = r.room_id
-    JOIN Category c ON r.category_id = c.category_id
-    WHERE b.status <> 'отменена'
-      AND b.check_in_date <= p_end
-      AND b.check_out_date >= p_start
-    ORDER BY b.check_in_date;
+    AS $$
+
+    SELECT b.booking_id, b.check_in_date, b.check_out_date,
+
+           g.full_name, o.name, r.room_number, c.name, b.status
+
+    FROM Booking b
+
+    LEFT JOIN Guest g ON b.guest_id = g.guest_id
+
+    LEFT JOIN Organization o ON b.org_id = o.org_id
+
+    JOIN Room r ON b.room_id = r.room_id
+
+    JOIN Category c ON r.category_id = c.category_id
+
+    WHERE b.status <> 'отменена'
+
+      AND b.check_in_date <= p_end
+
+      AND b.check_out_date >= p_start
+
+    ORDER BY b.check_in_date;
+
 $$;
 
 
@@ -100,14 +112,22 @@ ALTER FUNCTION public.active_bookings(p_start date, p_end date) OWNER TO postgre
 
 CREATE FUNCTION public.departing_rooms() RETURNS TABLE(room_number character varying, category_name character varying, check_out_date date, guest_name character varying)
     LANGUAGE sql
-    AS $$
-    SELECT r.room_number, c.name, s.check_out_date, g.full_name
-    FROM Stay s
-    JOIN Room r ON s.room_id = r.room_id
-    JOIN Category c ON r.category_id = c.category_id
-    JOIN Guest g ON s.guest_id = g.guest_id
-    WHERE s.check_out_date IN (CURRENT_DATE, CURRENT_DATE + 1)
-    ORDER BY s.check_out_date, r.room_number;
+    AS $$
+
+    SELECT r.room_number, c.name, s.check_out_date, g.full_name
+
+    FROM Stay s
+
+    JOIN Room r ON s.room_id = r.room_id
+
+    JOIN Category c ON r.category_id = c.category_id
+
+    JOIN Guest g ON s.guest_id = g.guest_id
+
+    WHERE s.check_out_date IN (CURRENT_DATE, CURRENT_DATE + 1)
+
+    ORDER BY s.check_out_date, r.room_number;
+
 $$;
 
 
@@ -119,17 +139,28 @@ ALTER FUNCTION public.departing_rooms() OWNER TO postgres;
 
 CREATE FUNCTION public.find_booking(p_guest_name character varying DEFAULT NULL::character varying, p_org_name character varying DEFAULT NULL::character varying) RETURNS TABLE(booking_id integer, check_in date, check_out date, guest_name character varying, org_name character varying, room_number character varying, category_name character varying, status public.booking_status)
     LANGUAGE sql
-    AS $$
-    SELECT b.booking_id, b.check_in_date, b.check_out_date,
-           g.full_name, o.name, r.room_number, c.name, b.status
-    FROM Booking b
-    LEFT JOIN Guest g ON b.guest_id = g.guest_id
-    LEFT JOIN Organization o ON b.org_id = o.org_id
-    JOIN Room r ON b.room_id = r.room_id
-    JOIN Category c ON r.category_id = c.category_id
-    WHERE (p_guest_name IS NOT NULL AND g.full_name ILIKE '%' || p_guest_name || '%')
-       OR (p_org_name IS NOT NULL AND o.name ILIKE '%' || p_org_name || '%')
-    ORDER BY b.check_in_date;
+    AS $$
+
+    SELECT b.booking_id, b.check_in_date, b.check_out_date,
+
+           g.full_name, o.name, r.room_number, c.name, b.status
+
+    FROM Booking b
+
+    LEFT JOIN Guest g ON b.guest_id = g.guest_id
+
+    LEFT JOIN Organization o ON b.org_id = o.org_id
+
+    JOIN Room r ON b.room_id = r.room_id
+
+    JOIN Category c ON r.category_id = c.category_id
+
+    WHERE (p_guest_name IS NOT NULL AND g.full_name ILIKE '%' || p_guest_name || '%')
+
+       OR (p_org_name IS NOT NULL AND o.name ILIKE '%' || p_org_name || '%')
+
+    ORDER BY b.check_in_date;
+
 $$;
 
 
@@ -141,25 +172,44 @@ ALTER FUNCTION public.find_booking(p_guest_name character varying, p_org_name ch
 
 CREATE FUNCTION public.free_rooms(p_date date, p_category_id integer DEFAULT NULL::integer, p_capacity integer DEFAULT NULL::integer) RETURNS TABLE(room_id integer, room_number character varying, category_name character varying, capacity integer, base_price numeric)
     LANGUAGE sql
-    AS $$
-    SELECT r.room_id, r.room_number, c.name, r.capacity, c.base_price_per_night
-    FROM Room r
-    JOIN Category c ON r.category_id = c.category_id
-    WHERE r.status = 'свободен'
-      AND (p_category_id IS NULL OR r.category_id = p_category_id)
-      AND (p_capacity IS NULL OR r.capacity >= p_capacity)
-      -- Исключаем номера, занятые проживающими
-      AND r.room_id NOT IN (
-          SELECT s.room_id FROM Stay s
-          WHERE s.check_in_date <= p_date AND (s.check_out_date IS NULL OR s.check_out_date > p_date)
-      )
-      -- Исключаем номера, которые забронированы на эту дату
-      AND r.room_id NOT IN (
-          SELECT b.room_id FROM Booking b
-          WHERE b.status IN ('активна','подтверждена')
-            AND b.check_in_date <= p_date AND b.check_out_date > p_date
-      )
-    ORDER BY r.room_number;
+    AS $$
+
+    SELECT r.room_id, r.room_number, c.name, r.capacity, c.base_price_per_night
+
+    FROM Room r
+
+    JOIN Category c ON r.category_id = c.category_id
+
+    WHERE r.status = 'свободен'
+
+      AND (p_category_id IS NULL OR r.category_id = p_category_id)
+
+      AND (p_capacity IS NULL OR r.capacity >= p_capacity)
+
+      -- Исключаем номера, занятые проживающими
+
+      AND r.room_id NOT IN (
+
+          SELECT s.room_id FROM Stay s
+
+          WHERE s.check_in_date <= p_date AND (s.check_out_date IS NULL OR s.check_out_date > p_date)
+
+      )
+
+      -- Исключаем номера, которые забронированы на эту дату
+
+      AND r.room_id NOT IN (
+
+          SELECT b.room_id FROM Booking b
+
+          WHERE b.status IN ('активна','подтверждена')
+
+            AND b.check_in_date <= p_date AND b.check_out_date > p_date
+
+      )
+
+    ORDER BY r.room_number;
+
 $$;
 
 
@@ -171,48 +221,90 @@ ALTER FUNCTION public.free_rooms(p_date date, p_category_id integer, p_capacity 
 
 CREATE FUNCTION public.generate_invoice(p_stay_id integer) RETURNS integer
     LANGUAGE plpgsql
-    AS $$
-DECLARE
-    v_nights INTEGER;
-    v_price_per_night NUMERIC(10,2);
-    v_services_total NUMERIC(10,2);
-    v_total NUMERIC(10,2);
-    v_invoice_number VARCHAR(20);
-    v_invoice_id INTEGER;
-BEGIN
-    -- Проверяем, не выставлен ли уже счёт
-    IF EXISTS (SELECT 1 FROM Invoice WHERE stay_id = p_stay_id) THEN
-        RAISE EXCEPTION 'Счёт для проживания % уже существует', p_stay_id;
-    END IF;
-
-    -- Количество ночей
-    SELECT COALESCE(s.check_out_date, CURRENT_DATE) - s.check_in_date
-    INTO v_nights
-    FROM Stay s WHERE s.stay_id = p_stay_id;
-
-    -- Цена за ночь (через номер и категорию)
-    SELECT c.base_price_per_night INTO v_price_per_night
-    FROM Stay s
-    JOIN Room r ON s.room_id = r.room_id
-    JOIN Category c ON r.category_id = c.category_id
-    WHERE s.stay_id = p_stay_id;
-
-    -- Сумма за услуги
-    SELECT COALESCE(SUM(rs.quantity * srv.unit_price), 0)
-    INTO v_services_total
-    FROM Rendered_Service rs
-    JOIN Service srv ON rs.service_id = srv.service_id
-    WHERE rs.stay_id = p_stay_id;
-
-    v_total := v_nights * v_price_per_night + v_services_total;
-    v_invoice_number := 'INV-' || TO_CHAR(CURRENT_DATE, 'YYYYMMDD') || '-' || p_stay_id;
-
-    INSERT INTO Invoice (stay_id, invoice_number, total_amount)
-    VALUES (p_stay_id, v_invoice_number, v_total)
-    RETURNING invoice_id INTO v_invoice_id;
-
-    RETURN v_invoice_id;
-END;
+    AS $$
+
+DECLARE
+
+    v_nights INTEGER;
+
+    v_price_per_night NUMERIC(10,2);
+
+    v_services_total NUMERIC(10,2);
+
+    v_total NUMERIC(10,2);
+
+    v_invoice_number VARCHAR(20);
+
+    v_invoice_id INTEGER;
+
+BEGIN
+
+    -- Проверяем, не выставлен ли уже счёт
+
+    IF EXISTS (SELECT 1 FROM Invoice WHERE stay_id = p_stay_id) THEN
+
+        RAISE EXCEPTION 'Счёт для проживания % уже существует', p_stay_id;
+
+    END IF;
+
+
+
+    -- Количество ночей
+
+    SELECT COALESCE(s.check_out_date, CURRENT_DATE) - s.check_in_date
+
+    INTO v_nights
+
+    FROM Stay s WHERE s.stay_id = p_stay_id;
+
+
+
+    -- Цена за ночь (через номер и категорию)
+
+    SELECT c.base_price_per_night INTO v_price_per_night
+
+    FROM Stay s
+
+    JOIN Room r ON s.room_id = r.room_id
+
+    JOIN Category c ON r.category_id = c.category_id
+
+    WHERE s.stay_id = p_stay_id;
+
+
+
+    -- Сумма за услуги
+
+    SELECT COALESCE(SUM(rs.quantity * srv.unit_price), 0)
+
+    INTO v_services_total
+
+    FROM Rendered_Service rs
+
+    JOIN Service srv ON rs.service_id = srv.service_id
+
+    WHERE rs.stay_id = p_stay_id;
+
+
+
+    v_total := v_nights * v_price_per_night + v_services_total;
+
+    v_invoice_number := 'INV-' || TO_CHAR(CURRENT_DATE, 'YYYYMMDD') || '-' || p_stay_id;
+
+
+
+    INSERT INTO Invoice (stay_id, invoice_number, total_amount)
+
+    VALUES (p_stay_id, v_invoice_number, v_total)
+
+    RETURNING invoice_id INTO v_invoice_id;
+
+
+
+    RETURN v_invoice_id;
+
+END;
+
 $$;
 
 
@@ -224,14 +316,22 @@ ALTER FUNCTION public.generate_invoice(p_stay_id integer) OWNER TO postgres;
 
 CREATE FUNCTION public.occupancy(p_date date) RETURNS numeric
     LANGUAGE sql
-    AS $$
-    SELECT ROUND(
-        COUNT(DISTINCT s.room_id)::NUMERIC /
-        NULLIF((SELECT COUNT(*) FROM Room), 0) * 100, 2
-    )
-    FROM Stay s
-    WHERE s.check_in_date <= p_date
-      AND (s.check_out_date IS NULL OR s.check_out_date > p_date);
+    AS $$
+
+    SELECT ROUND(
+
+        COUNT(DISTINCT s.room_id)::NUMERIC /
+
+        NULLIF((SELECT COUNT(*) FROM Room), 0) * 100, 2
+
+    )
+
+    FROM Stay s
+
+    WHERE s.check_in_date <= p_date
+
+      AND (s.check_out_date IS NULL OR s.check_out_date > p_date);
+
 $$;
 
 
@@ -243,11 +343,16 @@ ALTER FUNCTION public.occupancy(p_date date) OWNER TO postgres;
 
 CREATE FUNCTION public.revenue(p_start date, p_end date) RETURNS numeric
     LANGUAGE sql
-    AS $$
-    SELECT COALESCE(SUM(total_amount), 0)
-    FROM Invoice
-    WHERE payment_status = 'оплачен'
-      AND issue_date BETWEEN p_start AND p_end;
+    AS $$
+
+    SELECT COALESCE(SUM(total_amount), 0)
+
+    FROM Invoice
+
+    WHERE payment_status = 'оплачен'
+
+      AND issue_date BETWEEN p_start AND p_end;
+
 $$;
 
 
@@ -259,12 +364,18 @@ ALTER FUNCTION public.revenue(p_start date, p_end date) OWNER TO postgres;
 
 CREATE FUNCTION public.room_history(p_room_id integer) RETURNS TABLE(check_in date, check_out date, guest_name character varying)
     LANGUAGE sql
-    AS $$
-    SELECT s.check_in_date, s.check_out_date, g.full_name
-    FROM Stay s
-    JOIN Guest g ON s.guest_id = g.guest_id
-    WHERE s.room_id = p_room_id
-    ORDER BY s.check_in_date DESC;
+    AS $$
+
+    SELECT s.check_in_date, s.check_out_date, g.full_name
+
+    FROM Stay s
+
+    JOIN Guest g ON s.guest_id = g.guest_id
+
+    WHERE s.room_id = p_room_id
+
+    ORDER BY s.check_in_date DESC;
+
 $$;
 
 
@@ -276,16 +387,26 @@ ALTER FUNCTION public.room_history(p_room_id integer) OWNER TO postgres;
 
 CREATE FUNCTION public.room_info(p_room_id integer) RETURNS TABLE(attribute text, value text)
     LANGUAGE sql
-    AS $$
-    SELECT 'Номер комнаты'::TEXT, r.room_number::TEXT FROM Room r WHERE r.room_id = p_room_id
-    UNION ALL
-    SELECT 'Категория', c.name FROM Room r JOIN Category c ON r.category_id = c.category_id WHERE r.room_id = p_room_id
-    UNION ALL
-    SELECT 'Вместимость', r.capacity::TEXT FROM Room r WHERE r.room_id = p_room_id
-    UNION ALL
-    SELECT 'Статус', r.status::TEXT FROM Room r WHERE r.room_id = p_room_id
-    UNION ALL
-    SELECT 'Цена за сутки', c.base_price_per_night::TEXT FROM Room r JOIN Category c ON r.category_id = c.category_id WHERE r.room_id = p_room_id;
+    AS $$
+
+    SELECT 'Номер комнаты'::TEXT, r.room_number::TEXT FROM Room r WHERE r.room_id = p_room_id
+
+    UNION ALL
+
+    SELECT 'Категория', c.name FROM Room r JOIN Category c ON r.category_id = c.category_id WHERE r.room_id = p_room_id
+
+    UNION ALL
+
+    SELECT 'Вместимость', r.capacity::TEXT FROM Room r WHERE r.room_id = p_room_id
+
+    UNION ALL
+
+    SELECT 'Статус', r.status::TEXT FROM Room r WHERE r.room_id = p_room_id
+
+    UNION ALL
+
+    SELECT 'Цена за сутки', c.base_price_per_night::TEXT FROM Room r JOIN Category c ON r.category_id = c.category_id WHERE r.room_id = p_room_id;
+
 $$;
 
 
@@ -492,7 +613,7 @@ ALTER SEQUENCE public.guest_guest_id_seq OWNED BY public.guest.guest_id;
 
 CREATE TABLE public.invoice (
     invoice_id integer NOT NULL,
-    stay_id integer NOT NULL,
+    stay_id integer,
     invoice_number character varying(20) NOT NULL,
     issue_date date DEFAULT CURRENT_DATE NOT NULL,
     total_amount numeric(10,2),
@@ -1214,7 +1335,7 @@ ALTER TABLE ONLY public.booking
 --
 
 ALTER TABLE ONLY public.invoice
-    ADD CONSTRAINT invoice_stay_id_fkey FOREIGN KEY (stay_id) REFERENCES public.stay(stay_id) ON DELETE CASCADE;
+    ADD CONSTRAINT invoice_stay_id_fkey FOREIGN KEY (stay_id) REFERENCES public.stay(stay_id) ON DELETE SET NULL;
 
 
 --
